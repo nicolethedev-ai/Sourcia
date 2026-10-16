@@ -1,0 +1,5 @@
+Backend Developer
+
+Chúng tôi cần một bạn backend có kinh nghiệm, làm việc tại văn phòng ở Quận 7 hoặc Đà Nẵng.
+Biết Java hoặc Go là tốt. Có hiểu biết về microservices thì càng tốt.
+Cần giao tiếp tiếng Anh ổn.

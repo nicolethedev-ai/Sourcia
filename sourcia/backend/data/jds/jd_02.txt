@@ -1,0 +1,12 @@
+Kỹ sư dữ liệu (Data Engineer) - Hà Nội hoặc làm việc từ xa
+
+Yêu cầu:
+- Tối thiểu 2 năm kinh nghiệm xây dựng data pipeline.
+- Thành thạo SQL và Python.
+- Có kinh nghiệm với Airflow hoặc công cụ điều phối tương đương.
+
+Ưu tiên:
+- Có kinh nghiệm với AWS (S3, Glue, Redshift).
+- Biết Spark là một lợi thế.
+
+Lĩnh vực: thương mại điện tử.
