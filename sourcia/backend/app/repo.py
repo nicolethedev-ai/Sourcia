@@ -49,4 +49,23 @@ def get_candidate(candidate_id: str) -> dict | None:
             "FROM experiences WHERE candidate_id = %s ORDER BY start_date DESC",
             (candidate_id,),
         ).fetchall()
+        
         return cand
+
+def all_candidates_full() -> list[dict]:
+    """Toàn bộ ứng viên kèm lịch sử làm việc (dùng để tạo chỉ mục)."""
+    with get_conn() as conn:
+        cands = conn.execute(
+            "SELECT id, full_name, headline, location_city, availability, summary "
+            "FROM candidates ORDER BY full_name"
+        ).fetchall()
+        exps = conn.execute(
+            "SELECT candidate_id, company, title, start_date, end_date, description, skills "
+            "FROM experiences ORDER BY start_date DESC"
+        ).fetchall()
+    by_candidate: dict = {}
+    for e in exps:
+        by_candidate.setdefault(e["candidate_id"], []).append(e)
+    for c in cands:
+        c["experiences"] = by_candidate.get(c["id"], [])
+    return cands

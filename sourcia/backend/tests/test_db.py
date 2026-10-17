@@ -76,3 +76,4 @@ def test_api_create_job_with_fake_extraction(monkeypatch):
 def test_api_candidate_not_found():
     r = client.get("/candidates/00000000-0000-0000-0000-000000000000")
     assert r.status_code == 404
+    
