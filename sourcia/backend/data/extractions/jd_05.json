@@ -1,0 +1,30 @@
+{
+  "job_title": "Senior DevOps Engineer",
+  "min_years_experience": 5,
+  "locations": [
+    "Ho Chi Minh City"
+  ],
+  "domain": "DevOps",
+  "requirements": [
+    {
+      "skill": "DevOps experience",
+      "kind": "must_have",
+      "evidence": "At least 5 years of DevOps experience."
+    },
+    {
+      "skill": "AWS",
+      "kind": "must_have",
+      "evidence": "Strong AWS and Terraform skills."
+    },
+    {
+      "skill": "Terraform",
+      "kind": "must_have",
+      "evidence": "Strong AWS and Terraform skills."
+    },
+    {
+      "skill": "Kubernetes experience",
+      "kind": "nice_to_have",
+      "evidence": "Kubernetes experience."
+    }
+  ]
+}

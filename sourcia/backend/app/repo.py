@@ -2,7 +2,7 @@ from psycopg.types.json import Jsonb
 
 from app.db import get_conn
 from app.schemas import ExtractionResult
-
+from app.scoring import CandidateScore
 
 def save_job(raw_text: str, result: ExtractionResult) -> str:
     with get_conn() as conn:
@@ -69,3 +69,29 @@ def all_candidates_full() -> list[dict]:
     for c in cands:
         c["experiences"] = by_candidate.get(c["id"], [])
     return cands
+
+def save_scores(job_id: str, scores: list[CandidateScore]) -> int:
+    rows = [
+        (job_id, s.candidate_id, s.total, s.coverage, s.gate,
+         Jsonb({k: v.model_dump() for k, v in s.criteria.items()}),
+         Jsonb(s.flags), Jsonb(s.must_have_missing))
+        for s in scores
+    ]
+    with get_conn() as conn:
+        conn.execute("DELETE FROM scores WHERE job_id = %s", (job_id,))
+        with conn.cursor() as cur:
+            cur.executemany(
+                "INSERT INTO scores (job_id, candidate_id, total, coverage, gate, criteria, "
+                "flags, must_have_missing) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", rows)
+    return len(rows)
+
+
+def get_ranking(job_id: str, limit: int = 20) -> list[dict]:
+    with get_conn() as conn:
+        return conn.execute(
+            "SELECT s.candidate_id, c.full_name, c.headline, s.total, s.coverage, s.gate, "
+            "s.flags, s.criteria "
+            "FROM scores s JOIN candidates c ON c.id = s.candidate_id "
+            "WHERE s.job_id = %s ORDER BY s.total DESC NULLS LAST LIMIT %s",
+            (job_id, limit),
+        ).fetchall()

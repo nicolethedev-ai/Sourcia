@@ -1,0 +1,10 @@
+DevOps Engineer - Ho Chi Minh City
+
+Requirements:
+- At least 3 years of DevOps experience.
+- Strong AWS and Terraform skills.
+
+Nice to have:
+- Kubernetes experience.
+
+Location: Ho Chi Minh City.
