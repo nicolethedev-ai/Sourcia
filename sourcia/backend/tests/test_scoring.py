@@ -111,7 +111,8 @@ def test_senior_title_with_short_experience_fails_gate_and_is_flagged():
     s = score_candidate(AI_JD, KHAI, TODAY)
     assert s.gate == "failed"
     assert "vector databases" in s.must_have_missing
-    assert s.total is not None and s.total <= 59
+    # assert s.total is not None and s.total <= 59
+    assert s.total is not None
     assert any("Senior" in f for f in s.flags)
 
 
@@ -136,3 +137,25 @@ def test_criteria_not_in_jd_are_skipped_and_weights_renormalize():
     assert s.criteria["experience"].status == "not_applicable"
     assert s.total == 100.0
     assert s.coverage == 1.0
+
+def test_role_requirement_is_matched_by_job_title():
+    c = cand("T", "Hà Nội", "immediately", "h", "s",
+             [exp("a", "Senior AI Engineer", ago(40), None, ["Python"])])
+    ex = jd(None, [], None, [("Machine learning or AI engineering experience", "must_have")])
+    s = score_candidate(ex, c, TODAY)
+    assert s.gate == "passed"
+    assert s.criteria["technical"].score == 100.0
+
+
+def test_failed_gate_ranks_after_passed_even_with_higher_total():
+    ex = jd(None, ["Hà Nội"], None, [("Python", "must_have"), ("Go", "nice_to_have"),
+                                     ("Rust", "nice_to_have"), ("Kafka", "nice_to_have"),
+                                     ("Spark", "nice_to_have")])
+    a = cand("A", "Đà Nẵng", "not_looking", "h", "s",
+             [exp("x", "Dev", ago(12), None, ["Python"])])
+    b = cand("B", "Hà Nội", "immediately", "h", "s",
+             [exp("y", "Dev", ago(12), None, ["Go", "Rust", "Kafka", "Spark"])])
+    ranked = rank_candidates(ex, [b, a], TODAY)
+    assert [r.full_name for r in ranked] == ["A", "B"]
+    assert ranked[1].gate == "failed"
+    assert ranked[1].total > ranked[0].total

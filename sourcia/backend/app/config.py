@@ -15,3 +15,6 @@ OPENSEARCH_URL = os.getenv("OPENSEARCH_URL", "http://localhost:9200")
 EMBEDDING_MODEL_ID = os.getenv("EMBEDDING_MODEL_ID", "amazon.titan-embed-text-v2:0")
 EMBEDDING_DIM = int(os.getenv("EMBEDDING_DIM", "512"))
 INDEX_NAME = os.getenv("OPENSEARCH_INDEX", "candidates_v1")
+
+RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "vector")   # "vector" hoặc "all"
+RETRIEVE_K = int(os.getenv("RETRIEVE_K", "50"))

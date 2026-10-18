@@ -19,7 +19,7 @@ WEIGHTS = {
     "availability": 0.15,
 }
 KIND_WEIGHT = {"must_have": 3, "nice_to_have": 1, "unclear": 1}
-MUST_HAVE_CAP = 59.0
+# MUST_HAVE_CAP = 59.0
 AVAILABILITY_SCORE = {
     "immediately": 100.0,
     "2_weeks": 85.0,
@@ -95,15 +95,31 @@ SKILL_GROUPS = {
     "ci cd": ["ci cd", "cicd", "continuous integration"],
     "kubernetes": ["kubernetes", "k8s"],
     "microservices": ["microservices", "microservice"],
-    "machine learning": ["machine learning", "ml"],
+    "ai ml": [
+        "ai engineer",
+        "ai engineering",
+        "machine learning",
+        "machine learning engineer",
+        "ml",
+        "ml engineer",
+        "artificial intelligence",
+    ],
 }
-ALIAS_TO_CANON = {a: canon for canon, aliases in SKILL_GROUPS.items() for a in aliases}
+# ALIAS_TO_CANON = {a: canon for canon, aliases in SKILL_GROUPS.items() for a in aliases}
 
+# def _skill_names(skill: str) -> set[str]:
+#     f = fold(skill)
+#     canon = ALIAS_TO_CANON.get(f, f)
+#     return {f, canon, *SKILL_GROUPS.get(canon, [])}
 
 def _skill_names(skill: str) -> set[str]:
+    """Tên của kỹ năng và mọi từ đồng nghĩa của nhóm mà nó thuộc về (khớp theo cụm từ)."""
     f = fold(skill)
-    canon = ALIAS_TO_CANON.get(f, f)
-    return {f, canon, *SKILL_GROUPS.get(canon, [])}
+    names = {f}
+    for canon, aliases in SKILL_GROUPS.items():
+        if any(_contains_phrase(f, a) for a in [canon, *aliases]):
+            names.update([canon, *aliases])
+    return names
 
 
 def match_skills(requirement: str, candidate_skills: list[str]) -> list[str]:
@@ -194,7 +210,7 @@ def _score_technical(ex: JDExtraction, cand: dict) -> tuple[CriterionScore, list
     for r in ex.requirements:
         w = KIND_WEIGHT[r.kind]
         total += w
-        hits = [(s, e) for e in exps for s in match_skills(r.skill, e["skills"])]
+        hits = [(s, e) for e in exps for s in match_skills(r.skill, [*e["skills"], e["title"]])]
         if hits:
             covered += w
             skill, e = hits[0]
@@ -309,10 +325,12 @@ def _build_flags(ex, cand, merged, years, tech, missing, coverage, today) -> lis
     has_must = any(r.kind == "must_have" for r in ex.requirements)
 
     if missing:
-        flags.append(
-            f"Thiếu Must-have: {', '.join(missing)} "
-            f"(tổng điểm bị giới hạn tối đa {MUST_HAVE_CAP:.0f})"
-        )
+        # flags.append(
+        #     f"Thiếu Must-have: {', '.join(missing)} "
+        #     f"(tổng điểm bị giới hạn tối đa {MUST_HAVE_CAP:.0f})"
+        # )
+        flags.append(f"Thiếu Must-have: {', '.join(missing)}")
+        
     elif has_must and tech.status == "unverified":
         flags.append("Chưa xác minh được Must-have (hồ sơ thiếu dữ liệu kỹ năng)")
 
@@ -385,11 +403,9 @@ def score_candidate(
 
     total = None
     if scored:
-        total = sum(w * criteria[k].score for k, w in scored.items()) / sum(
-            scored.values()
-        )
-        if missing:
-            total = min(total, MUST_HAVE_CAP)
+        total = round(sum(w * criteria[k].score for k, w in scored.items()) / sum(scored.values()), 1)
+        # if missing:
+        #     total = min(total, MUST_HAVE_CAP)
         total = round(total, 1)
 
     has_must = any(r.kind == "must_have" for r in ex.requirements)
@@ -411,9 +427,16 @@ def score_candidate(
         flags=_build_flags(ex, cand, merged, years, tech, missing, coverage, today),
     )
 
+GATE_ORDER = {"passed": 0, "unknown": 1, "failed": 2}
 
-def rank_candidates(
-    ex: JDExtraction, candidates: list[dict], today: date | None = None
-) -> list[CandidateScore]:
+# def rank_candidates(
+#     ex: JDExtraction, candidates: list[dict], today: date | None = None
+# ) -> list[CandidateScore]:
+#     scores = [score_candidate(ex, c, today) for c in candidates]
+#     return sorted(scores, key=lambda s: (s.total is None, -(s.total or 0.0)))
+
+def rank_candidates(ex: JDExtraction, candidates: list[dict],
+                    today: date | None = None) -> list[CandidateScore]:
     scores = [score_candidate(ex, c, today) for c in candidates]
-    return sorted(scores, key=lambda s: (s.total is None, -(s.total or 0.0)))
+    return sorted(scores, key=lambda s: (GATE_ORDER[s.gate], s.total is None,
+                                         -(s.total or 0.0)))

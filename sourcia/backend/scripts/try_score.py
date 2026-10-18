@@ -8,7 +8,8 @@ from app.scoring import CandidateScore, rank_candidates
 
 def show_row(rank: int, s: CandidateScore):
     total = f"{s.total:5.1f}" if s.total is not None else "  n/a"
-    flag = s.flags[0] if s.flags else ""
+    # flag = s.flags[0] if s.flags else ""
+    flag = (s.flags[0][:90] if s.flags else "")
     print(f"{rank:>2}. {total}  tin cậy {s.coverage:>4.0%}  gate={s.gate:<7} "
           f"{s.full_name:<24} {flag}")
 

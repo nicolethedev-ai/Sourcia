@@ -1,13 +1,16 @@
 from uuid import uuid4, UUID
 
-from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel, Field
+from fastapi import FastAPI, HTTPException, Query, Depends
+from langgraph.types import Command
 
 from app import repo
 from app.extraction import ExtractionError, extract_jd
 from app.schemas import ExtractionResult, JDExtraction
 from app.scoring import rank_candidates
+from app.deps import get_graph
+from app.graph import describe
 
+from pydantic import BaseModel, Field
 
 app = FastAPI(title="Sourcia API", version="0.1.0")
 
@@ -18,6 +21,11 @@ class JDResponse(BaseModel):
     id: str
     chars: int
     preview: str
+
+class ConfirmRequest(BaseModel):
+    approve: bool = True
+    extraction: JDExtraction | None = None   # nếu người dùng sửa yêu cầu
+
 
 @app.get("/health")
 def health():
@@ -91,3 +99,41 @@ def read_candidate(candidate_id: UUID):
     if cand is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy ứng viên")
     return cand
+
+def graph_dep():
+    return get_graph()
+
+def _config(search_id) -> dict:
+    return {"configurable": {"thread_id": str(search_id)}}    
+
+@app.post("/searches", status_code=201)
+def start_search(req: JDRequest, graph=Depends(graph_dep)):
+    search_id = uuid4()
+    try:
+        graph.invoke({"jd_text": req.text}, _config(search_id))
+    except ExtractionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    return {"search_id": str(search_id), **describe(graph, _config(search_id))}
+
+
+@app.get("/searches/{search_id}")
+def read_search(search_id: UUID, graph=Depends(graph_dep)):
+    view = describe(graph, _config(search_id))
+    if view is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy lượt tìm kiếm")
+    return {"search_id": str(search_id), **view}
+
+
+@app.post("/searches/{search_id}/confirm")
+def confirm_search(search_id: UUID, req: ConfirmRequest, graph=Depends(graph_dep)):
+    config = _config(search_id)
+    view = describe(graph, config)
+    if view is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy lượt tìm kiếm")
+    if view["status"] != "awaiting_confirmation":
+        raise HTTPException(status_code=409,
+                            detail=f"Không thể xác nhận, trạng thái hiện tại: {view['status']}")
+    payload = {"approve": req.approve,
+               "extraction": req.extraction.model_dump() if req.extraction else None}
+    graph.invoke(Command(resume=payload), config)
+    return {"search_id": str(search_id), **describe(graph, config)}

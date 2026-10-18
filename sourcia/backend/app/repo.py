@@ -95,3 +95,39 @@ def get_ranking(job_id: str, limit: int = 20) -> list[dict]:
             "WHERE s.job_id = %s ORDER BY s.total DESC NULLS LAST LIMIT %s",
             (job_id, limit),
         ).fetchall()
+
+
+def save_confirmed(job_id: str, extraction: dict) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            "UPDATE jobs SET confirmed_extraction = %s, status = 'confirmed' WHERE id = %s",
+            (Jsonb(extraction), job_id),
+        )
+
+
+def all_candidate_ids() -> list[str]:
+    with get_conn() as conn:
+        return [str(r["id"]) for r in conn.execute("SELECT id FROM candidates")]
+
+
+def candidates_by_ids(ids: list[str]) -> list[dict]:
+    """Ứng viên kèm lịch sử làm việc, chỉ cho các id được yêu cầu."""
+    if not ids:
+        return []
+    with get_conn() as conn:
+        cands = conn.execute(
+            "SELECT id, full_name, headline, location_city, availability, summary "
+            "FROM candidates WHERE id = ANY(%s::uuid[]) ORDER BY full_name",
+            (ids,),
+        ).fetchall()
+        exps = conn.execute(
+            "SELECT candidate_id, company, title, start_date, end_date, description, skills "
+            "FROM experiences WHERE candidate_id = ANY(%s::uuid[]) ORDER BY start_date DESC",
+            (ids,),
+        ).fetchall()
+    by_candidate: dict = {}
+    for e in exps:
+        by_candidate.setdefault(e["candidate_id"], []).append(e)
+    for c in cands:
+        c["experiences"] = by_candidate.get(c["id"], [])
+    return cands
