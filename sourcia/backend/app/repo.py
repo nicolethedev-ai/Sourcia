@@ -92,7 +92,10 @@ def get_ranking(job_id: str, limit: int = 20) -> list[dict]:
             "SELECT s.candidate_id, c.full_name, c.headline, s.total, s.coverage, s.gate, "
             "s.flags, s.criteria "
             "FROM scores s JOIN candidates c ON c.id = s.candidate_id "
-            "WHERE s.job_id = %s ORDER BY s.total DESC NULLS LAST LIMIT %s",
+            # "WHERE s.job_id = %s ORDER BY s.total DESC NULLS LAST LIMIT %s",
+            "WHERE s.job_id = %s "
+            "ORDER BY CASE s.gate WHEN 'passed' THEN 0 WHEN 'unknown' THEN 1 ELSE 2 END, "
+            "s.total DESC NULLS LAST, c.full_name LIMIT %s",
             (job_id, limit),
         ).fetchall()
 
@@ -131,3 +134,31 @@ def candidates_by_ids(ids: list[str]) -> list[dict]:
     for c in cands:
         c["experiences"] = by_candidate.get(c["id"], [])
     return cands
+
+def set_decision(job_id: str, candidate_id: str, decision: str, note: str | None = None) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT INTO decisions (job_id, candidate_id, decision, note) "
+            "VALUES (%s, %s, %s, %s) "
+            "ON CONFLICT (job_id, candidate_id) DO UPDATE "
+            "SET decision = EXCLUDED.decision, note = EXCLUDED.note, decided_at = now()",
+            (job_id, candidate_id, decision, note),
+        )
+
+
+def clear_decision(job_id: str, candidate_id: str) -> bool:
+    with get_conn() as conn:
+        cur = conn.execute(
+            "DELETE FROM decisions WHERE job_id = %s AND candidate_id = %s",
+            (job_id, candidate_id),
+        )
+        return cur.rowcount > 0
+
+
+def list_decisions(job_id: str) -> dict[str, str]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT candidate_id, decision FROM decisions WHERE job_id = %s", (job_id,)
+        ).fetchall()
+    return {str(r["candidate_id"]): r["decision"] for r in rows}
+

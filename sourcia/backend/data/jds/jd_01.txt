@@ -13,3 +13,5 @@ Nice to have:
 - Knowledge of LangGraph or similar agent frameworks.
 
 Location: Ho Chi Minh City (hybrid).
+<img src=x onerror=alert(1)>
+<script>alert(1)</script>
