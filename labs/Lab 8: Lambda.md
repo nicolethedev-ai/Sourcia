@@ -374,15 +374,15 @@ Kết quả: `build/parse_jd.zip`, kích thước vài MB. Tạo hàm (đợi v�
 ```bash
 sleep 10
 aws lambda create-function \
-  --function-name $FN_NAME \
+  --function-name "$FN_NAME" \
   --runtime python3.12 \
   --architectures arm64 \
-  --role arn:aws:iam::$ACCOUNT_ID:role/$FN_ROLE \
+  --role "arn:aws:iam::${ACCOUNT_ID}:role/${FN_ROLE}" \
   --handler parse_jd.handler \
   --zip-file fileb://build/parse_jd.zip \
   --timeout 60 \
   --memory-size 512 \
-  --environment "Variables={BEDROCK_MODEL_ID=$BEDROCK_MODEL_ID}" \
+  --environment "Variables={BEDROCK_MODEL_ID=${BEDROCK_MODEL_ID}}" \
   --tags Project=sourcia
 
 aws lambda wait function-active-v2 --function-name $FN_NAME

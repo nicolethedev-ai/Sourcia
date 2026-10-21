@@ -2,7 +2,8 @@ from functools import lru_cache
 
 from app import repo
 from app.config import DATABASE_URL, RETRIEVAL_MODE, RETRIEVE_K
-from app.extraction import extract_jd
+# from app.extraction import extract_jd
+from app import tools
 from app.graph import Deps, build_graph
 from app.schemas import JDExtraction
 from app.scoring import rank_candidates
@@ -24,7 +25,8 @@ def _score(ex: JDExtraction, ids: list[str]):
 
 def real_deps() -> Deps:
     return Deps(
-        extract=extract_jd,
+        # extract=extract_jd,
+        extract=tools.parse_jd,
         save_job=repo.save_job,
         save_confirmed=repo.save_confirmed,
         retrieve=_retrieve,

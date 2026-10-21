@@ -3,7 +3,7 @@ import json
 import boto3
 from botocore.config import Config
 
-from app.config import EMBEDDING_AWS_REGION, EMBEDDING_DIM, EMBEDDING_MODEL_ID
+from app.config import EMBEDDING_AWS_REGION, EMBEDDING_DIM, EMBEDDING_MODEL_ID, AWS_PROFILE
 
 
 class EmbeddingError(Exception):

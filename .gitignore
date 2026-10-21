@@ -11,3 +11,4 @@ __pycache__/
 
 backend/edit_extraction.json
 NOTE
+backend/build/
