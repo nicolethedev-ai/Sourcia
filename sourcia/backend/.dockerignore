@@ -3,5 +3,10 @@ __pycache__
 *.pyc
 .pytest_cache
 tests
+scripts
+lambda_functions
+build
+*.zip
 .env
+edit_extraction.json
 .git

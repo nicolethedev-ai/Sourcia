@@ -6,6 +6,7 @@ from app.schemas import ExtractionResult, JDExtraction
 from app.scoring import rank_candidates
 from app.deps import get_graph
 from app.graph import describe
+from app import tools
 
 from fastapi import FastAPI, HTTPException, Query, Depends, APIRouter
 from fastapi.staticfiles import StaticFiles
@@ -179,4 +180,13 @@ FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 if FRONTEND_DIR.is_dir():
     # Phải đặt CUỐI CÙNG: mount ở "/" sẽ nhận mọi đường dẫn chưa khớp route nào.
     app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="ui")
+
+
+@router.post("/jd/parse", response_model=ExtractionResult)
+def parse_with_tools(req: JDRequest):
+    """Giống /jd/extract nhưng đi qua tầng tools (TOOL_MODE=local hoặc lambda). Không cần DB."""
+    try:
+        return tools.parse_jd(req.text)
+    except ExtractionError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
