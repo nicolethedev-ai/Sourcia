@@ -2,8 +2,8 @@ from pathlib import Path
 
 from app.db import get_conn
 
-MIGRATIONS = Path(__file__).resolve().parents[2] / "db" / "migrations"
-
+# MIGRATIONS = Path(__file__).resolve().parents[2] / "db" / "migrations"
+MIGRATIONS = Path(__file__).resolve().parents[1] / "db" / "migrations"
 
 def main():
     with get_conn() as conn:

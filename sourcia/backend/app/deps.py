@@ -41,8 +41,9 @@ def make_postgres_saver():
     from psycopg_pool import ConnectionPool
 
     pool = ConnectionPool(
-        conninfo=DATABASE_URL, max_size=5, open=True,
-        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
+        conninfo=DATABASE_URL, min_size=0, max_size=5, max_idle=60, open=True,
+        kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row,
+                "connect_timeout": DB_CONNECT_TIMEOUT},
     )
     saver = PostgresSaver(pool)
     saver.setup()   # tạo các bảng checkpoint nếu chưa có

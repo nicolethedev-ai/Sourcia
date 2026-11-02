@@ -24,4 +24,12 @@ echo
 echo "== Elastic IP (không gắn vào đâu vẫn bị tính tiền) =="
 aws ec2 describe-addresses --query "Addresses[].[PublicIp,AssociationId]" --output table
 echo
-echo "SẠCH khi: không có ALB, service không tồn tại (hoặc desired=0), không có task, NAT và Elastic IP trống."
+echo "SẠCH khi: không ALB, service không tồn tại, không task, không NAT/Elastic IP. Aurora: ACU = 0 (tạm dừng); xóa hẳn bằng infra/lab10/db-destroy.sh."
+
+echo
+echo "== Aurora (lưu trữ luôn tính tiền; tính toán chỉ khi ACU > 0) =="
+aws rds describe-db-clusters \
+  --query "DBClusters[?starts_with(DBClusterIdentifier,'sourcia')].[DBClusterIdentifier,Status,ServerlessV2ScalingConfiguration.MinCapacity,ServerlessV2ScalingConfiguration.MaxCapacity]" \
+  --output table
+echo "-- ACU trong 15 phút gần nhất (0 = đang tạm dừng) --"
+db_capacity 2>/dev/null || echo "(chưa có số liệu)"

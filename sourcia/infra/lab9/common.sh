@@ -57,8 +57,29 @@ service_status() {
 
 # Đăng ký một phiên bản task definition mới dùng image có thẻ $1, in ra ARN của nó.
 register_taskdef() {
-  local tag="$1"
-  : "${BEDROCK_MODEL_ID:?Hãy đặt BEDROCK_MODEL_ID}"
+  local tag="$1" db_endpoint db_secret db_env="" secrets_block=""
+  : "${BEDROCK_MODEL_ID:=global.anthropic.claude-haiku-4-5-20251001-v1:0}"
+
+  db_endpoint="$(aws rds describe-db-clusters --db-cluster-identifier "$DB_CLUSTER" \
+    --query 'DBClusters[0].Endpoint' --output text 2>/dev/null || true)"
+  db_secret="$(aws rds describe-db-clusters --db-cluster-identifier "$DB_CLUSTER" \
+    --query 'DBClusters[0].MasterUserSecret.SecretArn' --output text 2>/dev/null || true)"
+
+  if [ -n "$db_endpoint" ] && [ "$db_endpoint" != "None" ] && [ -n "$db_secret" ] && [ "$db_secret" != "None" ]; then
+    db_env=',
+      {"name": "DB_HOST", "value": "'"$db_endpoint"'"},
+      {"name": "DB_PORT", "value": "5432"},
+      {"name": "DB_NAME", "value": "sourcia"}'
+    secrets_block=',
+    "secrets": [
+      {"name": "DB_USER", "valueFrom": "'"$db_secret"':username::"},
+      {"name": "DB_PASSWORD", "valueFrom": "'"$db_secret"':password::"}
+    ]'
+    echo ">> Task definition nối với Aurora $db_endpoint (mật khẩu lấy từ Secrets Manager)" >&2
+  else
+    echo ">> Chưa có Aurora: task definition không có thông tin DB" >&2
+  fi
+
   cat > /tmp/sourcia-taskdef.json <<EOF
 {
   "family": "$FAMILY",
@@ -79,8 +100,9 @@ register_taskdef() {
       {"name": "RETRIEVAL_MODE", "value": "all"},
       {"name": "AWS_REGION", "value": "$AWS_REGION"},
       {"name": "LAMBDA_REGION", "value": "$LAMBDA_REGION"},
-      {"name": "BEDROCK_MODEL_ID", "value": "$BEDROCK_MODEL_ID"}
-    ],
+      {"name": "BEDROCK_MODEL_ID", "value": "$BEDROCK_MODEL_ID"},
+      {"name": "DB_CONNECT_TIMEOUT", "value": "30"}${db_env}
+    ]${secrets_block},
     "logConfiguration": {
       "logDriver": "awslogs",
       "options": {
@@ -98,4 +120,32 @@ register_taskdef() {
 EOF
   aws ecs register-task-definition --cli-input-json file:///tmp/sourcia-taskdef.json \
     --query 'taskDefinition.taskDefinitionArn' --output text
+}
+
+DB_CLUSTER=$APP-db
+DB_INSTANCE=$APP-db-1
+DB_SG_NAME=$APP-db-sg
+DB_SUBNET_GROUP=$APP-db-subnets
+
+ensure_sg() {   # ensure_sg <tên> <mô tả ASCII> → in ra id
+  local name="$1" desc="$2" id
+  id="$(sg_id "$name")"
+  if [ "$id" = "None" ]; then
+    id="$(aws ec2 create-security-group --group-name "$name" --description "$desc" \
+      --vpc-id "$(vpc_id)" \
+      --tag-specifications 'ResourceType=security-group,Tags=[{Key=Project,Value=sourcia}]' \
+      --query GroupId --output text)"
+  fi
+  echo "$id"
+}
+
+# Dung lượng tính toán của Aurora trong 15 phút gần nhất (ACU). 0 nghĩa là đang tạm dừng.
+db_capacity() {
+  local start end
+  start="$(python3 -c "from datetime import datetime,timedelta,timezone;print((datetime.now(timezone.utc)-timedelta(minutes=15)).strftime('%Y-%m-%dT%H:%M:%SZ'))")"
+  end="$(python3 -c "from datetime import datetime,timezone;print(datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))")"
+  aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name ServerlessDatabaseCapacity \
+    --dimensions Name=DBClusterIdentifier,Value="$DB_CLUSTER" \
+    --start-time "$start" --end-time "$end" --period 300 --statistics Maximum \
+    --query 'sort_by(Datapoints,&Timestamp)[].[Timestamp,Maximum]' --output table
 }
