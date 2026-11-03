@@ -1,7 +1,7 @@
 from functools import lru_cache
 
 from app import repo
-from app.config import DATABASE_URL, RETRIEVAL_MODE, RETRIEVE_K
+from app.config import DATABASE_URL, RETRIEVAL_MODE, RETRIEVE_K, DB_CONNECT_TIMEOUT
 # from app.extraction import extract_jd
 from app import tools
 from app.graph import Deps, build_graph

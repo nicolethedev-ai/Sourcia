@@ -3,8 +3,12 @@
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$DIR/common.sh"
+ORIGIN_TOKEN="$(origin_token)"
+if [ -z "$ORIGIN_TOKEN" ]; then
+  echo "!! Chưa có token origin. Hãy chạy ./infra/lab11/edge-setup.sh trước."; exit 1
+fi
 
-"$DIR/allow-my-ip.sh"
+"$DIR/../lab11/alb-access.sh" 
 
 ALB_SG="$(sg_id "$ALB_SG_NAME")"
 TASK_SG="$(sg_id "$TASK_SG_NAME")"
@@ -19,8 +23,18 @@ if [ -z "$ALB" ] || [ "$ALB" = "None" ]; then
     --security-groups "$ALB_SG" --tags Key=Project,Value=sourcia \
     --query 'LoadBalancers[0].LoadBalancerArn' --output text)"
   aws elbv2 wait load-balancer-available --load-balancer-arns "$ALB"
-  aws elbv2 create-listener --load-balancer-arn "$ALB" --protocol HTTP --port 80 \
-    --default-actions "Type=forward,TargetGroupArn=$TG" >/dev/null
+
+  LISTENER="$(aws elbv2 create-listener --load-balancer-arn "$ALB" --protocol HTTP --port 80 \
+    --default-actions 'Type=fixed-response,FixedResponseConfig={StatusCode=403,ContentType=text/plain,MessageBody=Forbidden}' \
+    --query 'Listeners[0].ListenerArn' --output text)"
+  aws elbv2 create-rule --listener-arn "$LISTENER" --priority 1 \
+    --conditions "Field=http-header,HttpHeaderConfig={HttpHeaderName=X-Origin-Verify,Values=[$ORIGIN_TOKEN]}" \
+    --actions "Type=forward,TargetGroupArn=$TG" >/dev/null
+  aws elbv2 modify-load-balancer-attributes --load-balancer-arn "$ALB" \
+    --attributes Key=idle_timeout.timeout_seconds,Value=120 >/dev/null
+  
+  # aws elbv2 create-listener --load-balancer-arn "$ALB" --protocol HTTP --port 80 \
+  #   --default-actions "Type=forward,TargetGroupArn=$TG" >/dev/null
 fi
 
 STATUS="$(service_status)"
@@ -53,8 +67,17 @@ if ! aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"; th
   exit 1
 fi
 
-DNS="$(aws elbv2 describe-load-balancers --names "$ALB_NAME" \
-  --query 'LoadBalancers[0].DNSName' --output text)"
+# DNS="$(aws elbv2 describe-load-balancers --names "$ALB_NAME" \
+#   --query 'LoadBalancers[0].DNSName' --output text)"
+# echo
+# echo "Sẵn sàng: http://$DNS"
+# echo "NHỚ chạy down.sh khi xong. Đồng hồ tiền đang chạy."
+
 echo
-echo "Sẵn sàng: http://$DNS"
+echo "ALB đã sẵn sàng. Từ giờ ALB chỉ truy cập được qua CloudFront."
+if [ -n "$(dist_id)" ]; then
+  "$DIR/../lab11/edge-sync.sh"
+else
+  echo "Chưa có distribution. Chạy ./infra/lab11/edge-sync.sh để tạo."
+fi
 echo "NHỚ chạy down.sh khi xong. Đồng hồ tiền đang chạy."

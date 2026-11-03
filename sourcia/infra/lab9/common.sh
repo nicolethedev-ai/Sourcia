@@ -149,3 +149,32 @@ db_capacity() {
     --start-time "$start" --end-time "$end" --period 300 --statistics Maximum \
     --query 'sort_by(Datapoints,&Timestamp)[].[Timestamp,Maximum]' --output table
 }
+
+# ---- Lab 11: S3 + CloudFront ----
+BUCKET=$APP-ui-$ACCOUNT_ID-$AWS_REGION
+DIST_COMMENT="Sourcia UI and API"
+ORIGIN_PARAM=/sourcia/origin-verify
+AUTH_PARAM=/sourcia/basic-auth-password
+AUTH_FN=$APP-basic-auth
+OAC_NAME=$APP-oac
+RHP_NAME=$APP-security-headers
+
+ssm_get() { aws ssm get-parameter --name "$1" --with-decryption --query Parameter.Value --output text 2>/dev/null || true; }
+origin_token() { ssm_get "$ORIGIN_PARAM"; }
+
+dist_id() {   # in id của distribution Sourcia, hoặc rỗng nếu chưa có
+  local id
+  id="$(aws cloudfront list-distributions \
+    --query "DistributionList.Items[?Comment=='$DIST_COMMENT'].Id | [0]" --output text 2>/dev/null || true)"
+  if [ "$id" = "None" ]; then id=""; fi
+  echo "$id"
+}
+
+managed_cache_policy() {
+  aws cloudfront list-cache-policies --type managed \
+    --query "CachePolicyList.Items[?CachePolicy.CachePolicyConfig.Name=='$1'].CachePolicy.Id | [0]" --output text
+}
+managed_origin_request_policy() {
+  aws cloudfront list-origin-request-policies --type managed \
+    --query "OriginRequestPolicyList.Items[?OriginRequestPolicy.OriginRequestPolicyConfig.Name=='$1'].OriginRequestPolicy.Id | [0]" --output text
+}

@@ -1,3 +1,5 @@
+import os
+import base64
 import argparse
 import json
 import sys
@@ -12,12 +14,15 @@ DEFAULT_JD = (
     "Nice to have: fintech experience. Location: Ho Chi Minh City."
 )
 FAILURES: list[str] = []
-
+AUTH = os.environ.get("SMOKE_AUTH")   # dạng user:mật_khẩu
 
 def call(base, method, path, body=None, timeout=120):
     data = json.dumps(body).encode("utf-8") if body is not None else None
-    request = urllib.request.Request(base + path, data=data, method=method,
-                                     headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if AUTH:
+        headers["Authorization"] = "Basic " + base64.b64encode(AUTH.encode("utf-8")).decode("ascii")
+    request = urllib.request.Request(base + path, data=data, method=method, headers=headers)
+    
     started = time.perf_counter()
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -47,8 +52,10 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("base_url", help="Ví dụ http://localhost:8000 hoặc http://<DNS của ALB>")
     parser.add_argument("--jd", help="File JD (mặc định dùng một JD mẫu ngắn)")
+    parser.add_argument("--prefix", default="", help="Tiền tố API, ví dụ /api khi đi qua CloudFront")
+    
     args = parser.parse_args()
-    base = args.base_url.rstrip("/")
+    base = args.base_url.rstrip("/") + args.prefix
     jd = Path(args.jd).read_text(encoding="utf-8") if args.jd else DEFAULT_JD
 
     status, _, t = call(base, "GET", "/health")

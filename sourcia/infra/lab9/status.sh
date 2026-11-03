@@ -27,6 +27,11 @@ echo
 echo "SẠCH khi: không ALB, service không tồn tại, không task, không NAT/Elastic IP. Aurora: ACU = 0 (tạm dừng); xóa hẳn bằng infra/lab10/db-destroy.sh."
 
 echo
+echo "== CloudFront (không tốn tiền khi nhàn rỗi) =="
+aws cloudfront list-distributions \
+  --query "DistributionList.Items[].[Id,DomainName,Status,Enabled,Comment]" --output table 2>/dev/null || true
+
+echo
 echo "== Aurora (lưu trữ luôn tính tiền; tính toán chỉ khi ACU > 0) =="
 aws rds describe-db-clusters \
   --query "DBClusters[?starts_with(DBClusterIdentifier,'sourcia')].[DBClusterIdentifier,Status,ServerlessV2ScalingConfiguration.MinCapacity,ServerlessV2ScalingConfiguration.MaxCapacity]" \
