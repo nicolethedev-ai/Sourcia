@@ -17,6 +17,10 @@ EXISTING="$(aws ec2 describe-security-groups --group-ids "$ALB_SG" \
 if [ "$EXISTING" != "[]" ]; then
   aws ec2 revoke-security-group-ingress --group-id "$ALB_SG" --ip-permissions "$EXISTING" >/dev/null
 fi
+# aws ec2 authorize-security-group-ingress --group-id "$ALB_SG" \
+#   --ip-permissions "IpProtocol=tcp,FromPort=80,ToPort=80,PrefixListIds=[{PrefixListId=$PL,Description=CloudFront}]" >/dev/null
+# echo "ALB chỉ nhận HTTP:80 từ prefix list CloudFront ($PL)"
+# 
 aws ec2 authorize-security-group-ingress --group-id "$ALB_SG" \
-  --ip-permissions "IpProtocol=tcp,FromPort=80,ToPort=80,PrefixListIds=[{PrefixListId=$PL,Description=CloudFront}]" >/dev/null
-echo "ALB chỉ nhận HTTP:80 từ prefix list CloudFront ($PL)"
+  --ip-permissions "IpProtocol=tcp,FromPort=443,ToPort=443,PrefixListIds=[{PrefixListId=$PL,Description=CloudFront}]" >/dev/null
+echo "ALB chỉ nhận HTTPS:443 từ prefix list CloudFront ($PL)"

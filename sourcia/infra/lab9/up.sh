@@ -8,6 +8,11 @@ if [ -z "$ORIGIN_TOKEN" ]; then
   echo "!! Chưa có token origin. Hãy chạy ./infra/lab11/edge-setup.sh trước."; exit 1
 fi
 
+ORIGIN_CERT="$(cert_arn "$AWS_REGION" "$ORIGIN_DOMAIN")"
+if [ -z "$ORIGIN_CERT" ]; then
+  echo "!! Chưa có chứng chỉ cho $ORIGIN_DOMAIN ở $AWS_REGION. Chạy ./infra/lab12/certs.sh trước."; exit 1
+fi
+
 "$DIR/../lab11/alb-access.sh" 
 
 ALB_SG="$(sg_id "$ALB_SG_NAME")"
@@ -24,7 +29,8 @@ if [ -z "$ALB" ] || [ "$ALB" = "None" ]; then
     --query 'LoadBalancers[0].LoadBalancerArn' --output text)"
   aws elbv2 wait load-balancer-available --load-balancer-arns "$ALB"
 
-  LISTENER="$(aws elbv2 create-listener --load-balancer-arn "$ALB" --protocol HTTP --port 80 \
+  LISTENER="$(aws elbv2 create-listener --load-balancer-arn "$ALB" --protocol HTTPS --port 443 \
+    --certificates "CertificateArn=$ORIGIN_CERT" --ssl-policy ELBSecurityPolicy-TLS13-1-2-2021-06 \
     --default-actions 'Type=fixed-response,FixedResponseConfig={StatusCode=403,ContentType=text/plain,MessageBody=Forbidden}' \
     --query 'Listeners[0].ListenerArn' --output text)"
   aws elbv2 create-rule --listener-arn "$LISTENER" --priority 1 \
@@ -32,9 +38,6 @@ if [ -z "$ALB" ] || [ "$ALB" = "None" ]; then
     --actions "Type=forward,TargetGroupArn=$TG" >/dev/null
   aws elbv2 modify-load-balancer-attributes --load-balancer-arn "$ALB" \
     --attributes Key=idle_timeout.timeout_seconds,Value=120 >/dev/null
-  
-  # aws elbv2 create-listener --load-balancer-arn "$ALB" --protocol HTTP --port 80 \
-  #   --default-actions "Type=forward,TargetGroupArn=$TG" >/dev/null
 fi
 
 STATUS="$(service_status)"
@@ -67,17 +70,12 @@ if ! aws ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE"; th
   exit 1
 fi
 
-# DNS="$(aws elbv2 describe-load-balancers --names "$ALB_NAME" \
-#   --query 'LoadBalancers[0].DNSName' --output text)"
-# echo
-# echo "Sẵn sàng: http://$DNS"
-# echo "NHỚ chạy down.sh khi xong. Đồng hồ tiền đang chạy."
-
 echo
 echo "ALB đã sẵn sàng. Từ giờ ALB chỉ truy cập được qua CloudFront."
-if [ -n "$(dist_id)" ]; then
-  "$DIR/../lab11/edge-sync.sh"
-else
-  echo "Chưa có distribution. Chạy ./infra/lab11/edge-sync.sh để tạo."
-fi
+
+"$DIR/../lab12/dns-alias.sh" upsert
+echo
+echo "ALB sẵn sàng tại https://$ORIGIN_DOMAIN (chỉ CloudFront gọi được)."
+echo "Trang web: https://$SITE_DOMAIN/"
+
 echo "NHỚ chạy down.sh khi xong. Đồng hồ tiền đang chạy."

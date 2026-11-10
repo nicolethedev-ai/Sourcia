@@ -178,3 +178,26 @@ managed_origin_request_policy() {
   aws cloudfront list-origin-request-policies --type managed \
     --query "OriginRequestPolicyList.Items[?OriginRequestPolicy.OriginRequestPolicyConfig.Name=='$1'].OriginRequestPolicy.Id | [0]" --output text
 }
+
+
+# ---- Lab 12: tên miền ----
+SITE_DOMAIN="${SITE_DOMAIN:-sourcia.nicolethedev.top}"
+ORIGIN_DOMAIN="${ORIGIN_DOMAIN:-api-origin.$SITE_DOMAIN}"
+CF_HOSTED_ZONE_ID=Z2FDTNDATAQYW2        # hằng số của CloudFront cho bản ghi alias
+
+zone_id() {   # id của hosted zone $SITE_DOMAIN, hoặc rỗng nếu chưa có
+  local id
+  id="$(aws route53 list-hosted-zones-by-name --dns-name "$SITE_DOMAIN" \
+    --query "HostedZones[?Name=='$SITE_DOMAIN.'].Id | [0]" --output text 2>/dev/null || true)"
+  id="${id#/hostedzone/}"
+  if [ "$id" = "None" ]; then id=""; fi
+  echo "$id"
+}
+
+cert_arn() {  # cert_arn <region> <tên miền> → ARN, hoặc rỗng
+  local id
+  id="$(aws acm list-certificates --region "$1" --certificate-statuses PENDING_VALIDATION ISSUED \
+    --query "CertificateSummaryList[?DomainName=='$2'].CertificateArn | [0]" --output text 2>/dev/null || true)"
+  if [ "$id" = "None" ]; then id=""; fi
+  echo "$id"
+}

@@ -9,6 +9,8 @@ if [ "$(service_status)" = "ACTIVE" ]; then
   aws ecs wait services-inactive --cluster "$CLUSTER" --services "$SERVICE"
 fi
 
+"$(dirname "${BASH_SOURCE[0]}")/../lab12/dns-alias.sh" delete || true
+
 ALB="$(alb_arn)"
 if [ -n "$ALB" ] && [ "$ALB" != "None" ]; then
   echo ">> Xóa ALB (kèm listener)"

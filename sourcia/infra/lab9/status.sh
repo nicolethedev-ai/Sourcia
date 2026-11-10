@@ -24,6 +24,14 @@ echo
 echo "== Elastic IP (không gắn vào đâu vẫn bị tính tiền) =="
 aws ec2 describe-addresses --query "Addresses[].[PublicIp,AssociationId]" --output table
 echo
+
+echo
+echo "== Route 53 (vùng DNS tính phí cố định hằng tháng) =="
+aws route53 list-hosted-zones --query "HostedZones[].[Name,Id,ResourceRecordSetCount]" --output table
+echo "== Chứng chỉ ACM (miễn phí) =="
+aws acm list-certificates --region us-east-1 --query "CertificateSummaryList[].[DomainName,Status]" --output table
+aws acm list-certificates --query "CertificateSummaryList[].[DomainName,Status]" --output table
+
 echo "SẠCH khi: không ALB, service không tồn tại, không task, không NAT/Elastic IP. Aurora: ACU = 0 (tạm dừng); xóa hẳn bằng infra/lab10/db-destroy.sh."
 
 echo
