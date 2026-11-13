@@ -29,7 +29,7 @@ DATABASE_URL = build_database_url(os.environ)
 DB_CONNECT_TIMEOUT = int(os.getenv("DB_CONNECT_TIMEOUT", "3"))
 
 AWS_PROFILE = os.getenv("AWS_PROFILE", "sourcia")
-AWS_REGION = os.getenv("AWS_REGION", "ap-southeast-1")
+AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 BEDROCK_MODEL_ID = os.getenv("BEDROCK_MODEL_ID", "")
 # DATABASE_URL = os.getenv(
 #     "DATABASE_URL",
