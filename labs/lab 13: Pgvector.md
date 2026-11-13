@@ -700,6 +700,28 @@ cd ..
 
 **Dự đoán của mình (bạn kiểm tra bằng số đo):** ở 5.000 vector sự khác biệt gần như không đáng kể, ở 20.000 trở lên chỉ mục nhanh hơn rõ rệt; recall với dữ liệu ngẫu nhiên sẽ thấp hơn mong đợi ở `ef_search` nhỏ.
 
+```bash
+N=5000  Dựng chỉ mục: 3.9s  Kích thước chỉ mục: 13 MB
+Quét chính xác: 10.0 ms/truy vấn
+
+ ef_search  ms/truy vấn  recall@10
+        10          0.7       0.75
+        40          1.2       0.78
+       100          2.3       0.85
+       200          3.6       0.97
+
+
+N=20000  Dựng chỉ mục: 16.4s  Kích thước chỉ mục: 52 MB
+Quét chính xác: 54.0 ms/truy vấn
+
+ ef_search  ms/truy vấn  recall@10
+        10          1.5       0.43
+        40          1.6       0.49
+       100          2.9       0.59
+       200          4.0       0.70
+
+```
+
 ## Bước 6: Chạy trên AWS
 
 Bật bằng cách triển khai image mới (không còn `opensearch-py`) và đặt chế độ truy xuất mặc định là `pgvector` cho task.

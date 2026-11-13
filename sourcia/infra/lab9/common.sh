@@ -97,7 +97,7 @@ register_taskdef() {
     "portMappings": [{"containerPort": 8000, "protocol": "tcp"}],
     "environment": [
       {"name": "TOOL_MODE", "value": "${TOOL_MODE:-local}"},
-      {"name": "RETRIEVAL_MODE", "value": "all"},
+      {"name": "RETRIEVAL_MODE", "value": "${TASK_RETRIEVAL_MODE:-pgvector}"},
       {"name": "AWS_REGION", "value": "$AWS_REGION"},
       {"name": "LAMBDA_REGION", "value": "$LAMBDA_REGION"},
       {"name": "BEDROCK_MODEL_ID", "value": "$BEDROCK_MODEL_ID"},
