@@ -2,8 +2,11 @@ import argparse
 
 from app import repo
 from app.embeddings import embed_text, get_bedrock_client
-from app.search_index import (bulk_index, candidate_doc, candidate_profile_text,
-                              ensure_index, get_os_client)
+from app.search_index import (bulk_index, candidate_doc, 
+    # candidate_profile_text,
+    ensure_index, get_os_client)
+
+from app.profiles import candidate_profile_text
 
 
 def main():

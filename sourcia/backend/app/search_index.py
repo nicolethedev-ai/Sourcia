@@ -40,18 +40,18 @@ def ensure_index(client, index_name: str = INDEX_NAME, dim: int = EMBEDDING_DIM,
         client.indices.create(index=index_name, body=index_body(dim))
 
 
-def candidate_profile_text(c: dict) -> str:
-    """Văn bản dùng để tạo embedding. CỐ Ý không đưa tên và địa điểm vào."""
-    parts = []
-    if c.get("headline"):
-        parts.append(f"Headline: {c['headline']}")
-    if c.get("summary"):
-        parts.append(f"Summary: {c['summary']}")
-    for e in c.get("experiences", []):
-        skills = ", ".join(e["skills"])
-        desc = e.get("description") or ""
-        parts.append(f"Experience: {e['title']} at {e['company']}. Skills: {skills}. {desc}".strip())
-    return "\n".join(parts)
+# def candidate_profile_text(c: dict) -> str:
+#     """Văn bản dùng để tạo embedding. CỐ Ý không đưa tên và địa điểm vào."""
+#     parts = []
+#     if c.get("headline"):
+#         parts.append(f"Headline: {c['headline']}")
+#     if c.get("summary"):
+#         parts.append(f"Summary: {c['summary']}")
+#     for e in c.get("experiences", []):
+#         skills = ", ".join(e["skills"])
+#         desc = e.get("description") or ""
+#         parts.append(f"Experience: {e['title']} at {e['company']}. Skills: {skills}. {desc}".strip())
+#     return "\n".join(parts)
 
 
 def candidate_doc(c: dict, vector: list[float], text: str) -> dict:
@@ -98,19 +98,19 @@ def search_candidates(client, vector: list[float], k: int = 10, location: str | 
     ]
 
 
-def query_text_from_extraction(ex: JDExtraction) -> str:
-    must = [r.skill for r in ex.requirements if r.kind == "must_have"]
-    nice = [r.skill for r in ex.requirements if r.kind == "nice_to_have"]
-    unclear = [r.skill for r in ex.requirements if r.kind == "unclear"]
-    parts = []
-    if ex.job_title:
-        parts.append(f"Job title: {ex.job_title}")
-    if must:
-        parts.append("Must have: " + ", ".join(must))
-    if nice:
-        parts.append("Nice to have: " + ", ".join(nice))
-    if unclear:
-        parts.append("Also mentioned: " + ", ".join(unclear))
-    if ex.domain:
-        parts.append(f"Domain: {ex.domain}")
-    return ". ".join(parts)
+# def query_text_from_extraction(ex: JDExtraction) -> str:
+#     must = [r.skill for r in ex.requirements if r.kind == "must_have"]
+#     nice = [r.skill for r in ex.requirements if r.kind == "nice_to_have"]
+#     unclear = [r.skill for r in ex.requirements if r.kind == "unclear"]
+#     parts = []
+#     if ex.job_title:
+#         parts.append(f"Job title: {ex.job_title}")
+#     if must:
+#         parts.append("Must have: " + ", ".join(must))
+#     if nice:
+#         parts.append("Nice to have: " + ", ".join(nice))
+#     if unclear:
+#         parts.append("Also mentioned: " + ", ".join(unclear))
+#     if ex.domain:
+#         parts.append(f"Domain: {ex.domain}")
+#     return ". ".join(parts)

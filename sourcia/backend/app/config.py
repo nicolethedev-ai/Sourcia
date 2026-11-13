@@ -42,7 +42,7 @@ EMBEDDING_MODEL_ID = os.getenv("EMBEDDING_MODEL_ID", "amazon.titan-embed-text-v2
 EMBEDDING_DIM = int(os.getenv("EMBEDDING_DIM", "512"))
 INDEX_NAME = os.getenv("OPENSEARCH_INDEX", "candidates_v1")
 
-RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "vector")   # "vector" hoặc "all"
+RETRIEVAL_MODE = os.getenv("RETRIEVAL_MODE", "pgvector")   # "pgvector" hoặc "all"
 RETRIEVE_K = int(os.getenv("RETRIEVE_K", "50"))
 
 TOOL_MODE = os.getenv("TOOL_MODE","local")          # "local" hoặc "lambda"

@@ -6,9 +6,12 @@ import pytest
 from app.config import EMBEDDING_DIM
 from app.embeddings import EmbeddingError, embed_text
 from app.schemas import JDExtraction
-from app.search_index import (bulk_index, candidate_profile_text, ensure_index,
-                              get_os_client, index_body, query_text_from_extraction,
-                              search_candidates)
+from app.search_index import (bulk_index, 
+    # candidate_profile_text, 
+    ensure_index,
+    get_os_client, index_body, search_candidates)
+
+from app.profiles import candidate_profile_text, query_text_from_extraction  # noqa: F401
 
 
 class FakeBedrock:

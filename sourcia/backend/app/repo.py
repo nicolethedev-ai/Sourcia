@@ -4,6 +4,8 @@ from app.db import get_conn
 from app.schemas import ExtractionResult
 from app.scoring import CandidateScore
 
+from app.profiles import vector_literal
+
 def save_job(raw_text: str, result: ExtractionResult) -> str:
     with get_conn() as conn:
         row = conn.execute(
@@ -161,4 +163,45 @@ def list_decisions(job_id: str) -> dict[str, str]:
             "SELECT candidate_id, decision FROM decisions WHERE job_id = %s", (job_id,)
         ).fetchall()
     return {str(r["candidate_id"]): r["decision"] for r in rows}
+
+
+def upsert_embedding(candidate_id: str, model_id: str, profile_hash: str,
+                     vector: list[float]) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT INTO candidate_embeddings (candidate_id, model_id, profile_hash, embedding) "
+            "VALUES (%s, %s, %s, %s::vector) "
+            "ON CONFLICT (candidate_id) DO UPDATE SET model_id = EXCLUDED.model_id, "
+            "profile_hash = EXCLUDED.profile_hash, embedding = EXCLUDED.embedding, "
+            "updated_at = now()",
+            (candidate_id, model_id, profile_hash, vector_literal(vector)),
+        )
+
+
+def embedding_hashes() -> dict[str, str]:
+    """candidate_id → profile_hash của vector đang lưu (để bỏ qua hồ sơ không đổi)."""
+    with get_conn() as conn:
+        rows = conn.execute("SELECT candidate_id, profile_hash FROM candidate_embeddings").fetchall()
+    return {str(r["candidate_id"]): r["profile_hash"] for r in rows}
+
+
+def search_by_vector(vector: list[float], k: int = 10, location: str | None = None,
+                     ef_search: int | None = None) -> list[dict]:
+    literal = vector_literal(vector)
+    sql = ("SELECT c.id, c.full_name, c.headline, c.location_city, "
+           "1 - (e.embedding <=> %s::vector) AS similarity "
+           "FROM candidate_embeddings e JOIN candidates c ON c.id = e.candidate_id ")
+    params: list = [literal]
+    if location:
+        sql += "WHERE c.location_city = %s "
+        params.append(location)
+    sql += "ORDER BY e.embedding <=> %s::vector LIMIT %s"
+    params += [literal, k]
+    with get_conn() as conn:
+        if ef_search:
+            conn.execute(f"SET LOCAL hnsw.ef_search = {int(ef_search)}")
+        rows = conn.execute(sql, params).fetchall()
+    return [{"candidate_id": str(r["id"]), "full_name": r["full_name"],
+             "headline": r["headline"], "location_city": r["location_city"],
+             "similarity": float(r["similarity"])} for r in rows]
 

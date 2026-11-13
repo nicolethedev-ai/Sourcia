@@ -40,7 +40,8 @@ def main():
 
     if args.retrieve:
         from app.embeddings import embed_text
-        from app.search_index import get_os_client, query_text_from_extraction, search_candidates
+        from app.search_index import get_os_client, search_candidates
+        from app.profiles import query_text_from_extraction  # noqa: F401
         vector, _ = embed_text(query_text_from_extraction(ex))
         ids = {h["candidate_id"] for h in search_candidates(get_os_client(), vector, k=50)}
         candidates = [c for c in candidates if str(c["id"]) in ids]

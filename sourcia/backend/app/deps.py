@@ -12,11 +12,20 @@ from app.scoring import rank_candidates
 def _retrieve(ex: JDExtraction) -> list[str]:
     if RETRIEVAL_MODE == "all":
         return repo.all_candidate_ids()
+
     from app.embeddings import embed_text
-    from app.search_index import get_os_client, query_text_from_extraction, search_candidates
+    from app.profiles import query_text_from_extraction
+
+    if RETRIEVAL_MODE not in ("pgvector", "opensearch"):
+        raise ValueError(f"RETRIEVAL_MODE không hợp lệ: {RETRIEVAL_MODE!r}")
+
     vector, _ = embed_text(query_text_from_extraction(ex))
-    hits = search_candidates(get_os_client(), vector, k=RETRIEVE_K)
-    return [h["candidate_id"] for h in hits]
+    if RETRIEVAL_MODE == "pgvector":
+        return [h["candidate_id"] for h in repo.search_by_vector(vector, RETRIEVE_K)]
+
+    # Chế độ cũ (Lab 4): chỉ dùng ở máy local khi muốn so sánh.
+    from app.search_index import get_os_client, search_candidates
+    return [h["candidate_id"] for h in search_candidates(get_os_client(), vector, k=RETRIEVE_K)]
 
 
 def _score(ex: JDExtraction, ids: list[str]):

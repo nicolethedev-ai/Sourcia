@@ -2,7 +2,8 @@ import argparse
 from pathlib import Path
 
 from app.embeddings import embed_text
-from app.search_index import get_os_client, query_text_from_extraction, search_candidates
+from app.search_index import get_os_client, search_candidates
+from app.profiles import query_text_from_extraction  # noqa: F401
 
 
 def main():
