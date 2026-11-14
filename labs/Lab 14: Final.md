@@ -755,7 +755,7 @@ Danh sách phải trống (hoặc chỉ còn những thứ bạn chủ ý giữ)
 - [ ] **CV đã sửa khớp thực tế** (dòng OpenSearch, CV, EventBridge/SQS, pipeline tracking, CI/CD)
 - [ ] Hóa đơn thật đã được đối chiếu; đã chọn chế độ vận hành
 - [ ] Đã quyết định giữ hay xóa; nếu xóa, đã làm đúng thứ tự và kiểm tra thẻ `Project=sourcia`
-- [ ] Đã commit (`git checkout -b lab-14-final`, mã hóa mọi thứ), repo không có bí mật
+- [ ] Đã commit trên nhánh riêng (`git checkout -b lab-14-final`, `git add .`, `git commit`), và `git status`/lịch sử không có bí mật nào (khóa, mật khẩu, token, `.env`)
 
 ## Lỗi thường gặp
 
