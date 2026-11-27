@@ -1,0 +1,1 @@
+ALTER TABLE jobs ADD COLUMN confirmed_extraction jsonb;

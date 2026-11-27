@@ -3,3 +3,12 @@
 .aws/
 
 .DS_Store
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+backend/edit_extraction.json
+NOTE
+backend/build/

@@ -1,0 +1,45 @@
+{
+  "job_title": "Senior AI Engineer",
+  "min_years_experience": 3,
+  "locations": [
+    "Ho Chi Minh City"
+  ],
+  "domain": "Fintech",
+  "requirements": [
+    {
+      "skill": "Machine learning or AI engineering experience",
+      "kind": "nice_to_have",
+      "evidence": "At least 3 years of experience in machine learning or AI engineering."
+    },
+    {
+      "skill": "Python skills",
+      "kind": "must_have",
+      "evidence": "Strong Python skills."
+    },
+    {
+      "skill": "LLM applications experience",
+      "kind": "must_have",
+      "evidence": "Hands-on experience with LLM applications and vector databases."
+    },
+    {
+      "skill": "Vector databases experience",
+      "kind": "must_have",
+      "evidence": "Hands-on experience with LLM applications and vector databases."
+    },
+    {
+      "skill": "AWS deployment experience",
+      "kind": "must_have",
+      "evidence": "Experience deploying services on AWS."
+    },
+    {
+      "skill": "Fintech or banking products experience",
+      "kind": "nice_to_have",
+      "evidence": "Experience with fintech or banking products."
+    },
+    {
+      "skill": "LangGraph or similar agent frameworks",
+      "kind": "nice_to_have",
+      "evidence": "Knowledge of LangGraph or similar agent frameworks."
+    }
+  ]
+}

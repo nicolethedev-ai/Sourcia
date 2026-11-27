@@ -1,0 +1,31 @@
+{
+  "job_title": "Backend Developer",
+  "min_years_experience": null,
+  "locations": [
+    "Quận 7",
+    "Đà Nẵng"
+  ],
+  "domain": null,
+  "requirements": [
+    {
+      "skill": "Kinh nghiệm backend",
+      "kind": "must_have",
+      "evidence": "Chúng tôi cần một bạn backend có kinh nghiệm"
+    },
+    {
+      "skill": "Java hoặc Go",
+      "kind": "nice_to_have",
+      "evidence": "Biết Java hoặc Go là tốt"
+    },
+    {
+      "skill": "Microservices",
+      "kind": "nice_to_have",
+      "evidence": "Có hiểu biết về microservices thì càng tốt"
+    },
+    {
+      "skill": "Tiếng Anh",
+      "kind": "must_have",
+      "evidence": "Cần giao tiếp tiếng Anh ổn"
+    }
+  ]
+}

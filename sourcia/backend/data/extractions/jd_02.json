@@ -1,0 +1,41 @@
+{
+  "job_title": "Kỹ sư dữ liệu (Data Engineer)",
+  "min_years_experience": 2,
+  "locations": [
+    "Hà Nội",
+    "làm việc từ xa"
+  ],
+  "domain": "thương mại điện tử",
+  "requirements": [
+    {
+      "skill": "Xây dựng data pipeline",
+      "kind": "must_have",
+      "evidence": "Tối thiểu 2 năm kinh nghiệm xây dựng data pipeline"
+    },
+    {
+      "skill": "SQL",
+      "kind": "must_have",
+      "evidence": "Thành thạo SQL và Python"
+    },
+    {
+      "skill": "Python",
+      "kind": "must_have",
+      "evidence": "Thành thạo SQL và Python"
+    },
+    {
+      "skill": "Airflow hoặc công cụ điều phối tương đương",
+      "kind": "must_have",
+      "evidence": "Có kinh nghiệm với Airflow hoặc công cụ điều phối tương đương"
+    },
+    {
+      "skill": "AWS (S3, Glue, Redshift)",
+      "kind": "nice_to_have",
+      "evidence": "Có kinh nghiệm với AWS (S3, Glue, Redshift)"
+    },
+    {
+      "skill": "Spark",
+      "kind": "nice_to_have",
+      "evidence": "Biết Spark là một lợi thế"
+    }
+  ]
+}

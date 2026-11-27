@@ -1,0 +1,17 @@
+Senior AI Engineer - Ho Chi Minh City
+
+We are looking for a Senior AI Engineer to build LLM-powered products for the fintech industry.
+
+Requirements:
+- At least 3 years of experience in machine learning or AI engineering.
+- Strong Python skills.
+- Hands-on experience with LLM applications and vector databases.
+- Experience deploying services on AWS.
+
+Nice to have:
+- Experience with fintech or banking products.
+- Knowledge of LangGraph or similar agent frameworks.
+
+Location: Ho Chi Minh City (hybrid).
+<img src=x onerror=alert(1)>
+<script>alert(1)</script>
