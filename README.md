@@ -47,6 +47,11 @@ The checked-in `sourcia/docker-compose.yml` currently provides the local Postgre
 
 ### AWS target architecture
 
+The AWS deployment architecture is documented in the following diagram:
+
+![Sourcia AWS production architecture](images/sourcia-AWS%20Production%20Architecture.drawio.svg)
+
+
 ```text
 User
   |
@@ -74,7 +79,7 @@ The deployment deliberately avoids a NAT Gateway and Amazon OpenSearch Service t
 ```text
 .
 ├── README.md
-├── images/                     # UI screenshots
+├── images/                     # UI screenshots and AWS architecture diagram
 ├── labs/                       # Guided implementation and deployment labs
 └── sourcia/
     ├── backend/
