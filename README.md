@@ -317,4 +317,4 @@ The largest avoidable cost traps documented by the labs are forgotten ALBs/Farga
 
 ## License
 
-No license is currently specified for this repository.
+MIT License
