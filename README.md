@@ -52,26 +52,6 @@ The AWS deployment architecture is documented in the following diagram:
 ![Sourcia AWS production architecture](images/sourcia-AWS%20Production%20Architecture.drawio.svg)
 
 
-```text
-User
-  |
-  v
-Route 53 -> CloudFront + HTTPS + basic access protection
-  |
-  +-----------------------> S3 static frontend
-  |
-  v
-ALB -> ECS Fargate API task
-          |                 |
-          |                 +--> Lambda tools (optional)
-          |                 +--> Amazon Bedrock
-          |                 +--> Aurora PostgreSQL Serverless v2
-          |                         +--> pgvector candidate search
-          |                         +--> Secrets Manager credentials
-          |
-          +--> CloudWatch Logs
-```
-
 The deployment deliberately avoids a NAT Gateway and Amazon OpenSearch Service to reduce cost. ECS tasks run in public subnets with restrictive security groups, and Aurora is configured to scale down when idle.
 
 ## Repository layout
