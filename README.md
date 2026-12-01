@@ -25,7 +25,7 @@ The design intentionally keeps a human in the loop. The model is not allowed to 
 | Submit a job description | ![Insert job description](images/1.InsertJD.png) |
 | Review extracted keywords | ![Extract keywords](images/2.ExtractKeywords.png) |
 | Review ranked candidates | ![Rank candidates](images/3.RankingCandidates.png) |
-| Record shortlist decisions | ![Shortlinks](images/4.Shortlinks.png) |
+| Record shortlist decisions | ![Shortlinks](images/4.Shortlists.png) |
 
 ## Architecture
 
